@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ideas and questions
+    url: https://github.com/soensingh/toss/discussions
+    about: Suggest ideas and ask questions in Discussions.
+  - name: Security problem
+    url: https://github.com/soensingh/toss/security
+    about: Please report security problems privately, as described in SECURITY.md.
+  - name: Open Toss
+    url: https://tossit.soensingh.com
+    about: Send files directly between two devices.

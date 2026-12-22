@@ -1,0 +1,101 @@
+# How Toss works
+
+Toss is a web page and a small signaling server. The page does the real work: it opens a WebRTC connection between two browsers and streams the files over it. The server only introduces the two browsers to each other.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Sender's browser
+    participant T as Toss server
+    participant R as Receiver's browser
+    S->>T: create
+    T-->>S: created (6-digit code, expires in 30 min)
+    Note over S: Shows the link, QR code and code
+    R->>T: join (code)
+    T-->>R: joined
+    T-->>S: peer-joined
+    S->>T: signal (offer, network candidates)
+    T-->>R: signal (relayed as is)
+    R->>T: signal (answer, network candidates)
+    T-->>S: signal (relayed as is)
+    Note over S,R: Direct WebRTC connection, encrypted with DTLS
+    S->>R: manifest (file names, sizes, types)
+    R->>S: accept
+    S->>R: file-start, the file in 64 KB pieces, file-end (for each file)
+    S->>R: done
+    R->>S: complete
+```
+
+## 1. Pairing
+
+When you pick files, the page opens a WebSocket to the Toss server and asks for a room. The server answers with a 6-digit code:
+
+- drawn from a cryptographically secure random source;
+- unique among active codes, and not reused for a while after it's been used;
+- valid for 30 minutes if nobody joins;
+- for exactly one sender and one receiver.
+
+The page turns the code into a link (`https://tossit.soensingh.com/482913`) and a QR code. Opening the link joins automatically; on the home page, **Receive** takes the code by hand.
+
+The server checks every code's format, refuses to let anyone join a room that already has a receiver or their own room, and rate-limits creating and joining rooms per network address, with a much tighter limit on failed joins so codes can't be guessed.
+
+## 2. Connecting
+
+Once both browsers are in the room, the sender starts a WebRTC connection and the two browsers exchange their setup messages through the server: an offer, an answer, and *ICE candidates*, the network addresses each browser can be reached at. The server passes these along unchanged and doesn't look inside them. Each message is capped at 64 KB, so the server physically can't be used to carry file data.
+
+- **Candidates** come from the device's own network interfaces and from a public STUN server (Google's), which tells a browser what its address looks like from the internet.
+- The browsers try candidate pairs and pick the best route that works: the local network when both devices share one, otherwise straight across the internet.
+- If no direct route exists, WebRTC can fall back to a **TURN** relay. The data stays encrypted end to end, so a relay can't read it. The badge then says **Relayed (TURN)** instead of **Direct (P2P)**. Toss reads the route the browser actually chose from WebRTC's connection statistics.
+
+Every WebRTC connection is encrypted with DTLS. There's no unencrypted mode to fall back to.
+
+## 3. Transferring
+
+The files travel over a WebRTC **DataChannel** that is ordered and reliable, so every piece arrives, in order. Control messages are small JSON messages; file data is binary.
+
+| Message | From | What it means |
+|---|---|---|
+| `manifest` | sender | The list of files: name, size and type. This is the first thing the receiver sees. |
+| `accept` / `decline` | receiver | The receiver's answer. Nothing is sent before `accept`. |
+| `file-start`, data, `file-end` | sender | One file, as a series of 64 KB binary pieces. |
+| `done` | sender | Every file has been sent. |
+| `complete` | receiver | Every byte arrived. Only now does the sender's page say **Sent!** |
+| `cancel` | either | The person on the other end stopped the transfer. |
+
+**Keeping memory in check.** The sender reads each file in 64 KB slices, one slice ahead of what it's sending. If more than 8 MB is waiting in the connection's send buffer, it pauses until the buffer drains below 1 MB. A 4 GB file is never loaded into memory on the sending side.
+
+**On the receiving side,** pieces are gathered into a file in the browser (folded together every 32 MB) and offered with a **Save** button. A single file saves by itself; several get **Save all**. Until they're saved, files exist only in that browser tab.
+
+**Progress** is measured on both sides: a bar per file, the percentage, a speed averaged over the last few seconds, and the time left.
+
+## 4. When something goes wrong
+
+| Situation | What Toss does |
+|---|---|
+| Nobody joins within 30 minutes | The code expires, and the sender is told to start again. |
+| The receiver declines | The sender sees "They declined the files". |
+| Either person closes the page or cancels, before or during the transfer | The other side is told straight away, and unfinished files are marked as stopped. |
+| The connection drops | Toss waits briefly in case it recovers, then reports the lost connection. |
+| The devices can't reach each other | Toss explains that the network blocked a direct connection and suggests trying the same Wi-Fi. |
+| A file can't be read on the sender's device | The transfer stops with the file's name, and the receiver is told. |
+| Someone tries to leave mid-transfer | The browser asks them to confirm, on both sides. The receiver is also asked while they have files they haven't saved. |
+
+Once the DataChannel is open, the transfer no longer needs the server at all: a transfer already in progress keeps going even if the server restarts.
+
+## 5. Security model
+
+- **Files and file names never reach the server.** The manifest and the data go over the encrypted DataChannel.
+- **Untrusted file names.** A file name comes from the other device, so Toss treats it as untrusted: it's always displayed as plain text, never as HTML. Control characters, right-to-left overrides (which can make `evil.exe` look like `exe.pdf`) and path separators are removed, and long names are shortened while keeping the extension.
+- **Safe saving.** Received files keep their type only if it's on a short list of everyday types. Anything else is saved as a generic download. Files are always saved, never opened in the page.
+- **Consent first.** Nothing downloads until the receiver presses **Accept**.
+- **A locked-down page.** A strict Content Security Policy allows scripts only from Toss itself and one pinned library (the QR code generator, checked with a Subresource Integrity hash), with no inline scripts. The page can't be framed by other sites, and it sends no referrer.
+- **No tracking.** No accounts, cookies, analytics, ads or external fonts.
+
+**A limit worth knowing about:** in WebRTC, the two browsers trust the signaling server to pass their setup messages along honestly. A compromised signaling server could, in principle, put itself in the middle of a new connection. A planned improvement is a short safety code, derived from both ends' encryption fingerprints, that both people can compare on screen.
+
+## 6. Limits and what's next
+
+- **Received files are held in memory** until saved, so very large transfers (over about 1–2 GB) can fail on phones. Next: saving straight to disk while receiving, on browsers that allow it.
+- **Both people must be online at the same time.** Nothing is stored, so there's nothing to pick up later.
+- **No resume.** If the connection drops, start again with a new code.
+- **No folders yet.** Zip them first. Up to 200 files per transfer.

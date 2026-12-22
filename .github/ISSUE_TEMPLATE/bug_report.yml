@@ -1,0 +1,112 @@
+name: Bug report
+description: Something in Toss isn't working the way it should.
+title: "[Bug]: "
+labels: ["bug", "needs-repro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this.
+
+        **Please don't paste a pairing code or link that is still active**, or screenshots of private files. Anyone can read issues.
+        **Security problem?** Report it privately as described in [SECURITY.md](https://github.com/soensingh/toss/blob/main/SECURITY.md).
+
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Sending
+        - Receiving
+        - Both sides
+        - Pairing (link, QR code or 6-digit code)
+    validations:
+      required: true
+
+  - type: input
+    id: sender
+    attributes:
+      label: Sending device and browser
+      placeholder: "Windows 11, Chrome 143"
+    validations:
+      required: true
+
+  - type: input
+    id: receiver
+    attributes:
+      label: Receiving device and browser
+      placeholder: "iPhone 15, Safari (iOS 26)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: network
+    attributes:
+      label: How were the devices connected?
+      options:
+        - Both on the same Wi-Fi
+        - Different Wi-Fi networks
+        - One on mobile data
+        - Both on mobile data
+        - Office, school or public Wi-Fi
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: badge
+    attributes:
+      label: Connection badge (optional)
+      description: The badge shown during the transfer, if it got that far.
+      placeholder: "Direct (P2P)"
+
+  - type: input
+    id: files
+    attributes:
+      label: Files (optional)
+      description: Roughly how many files and how big. No file names needed.
+      placeholder: "3 files, about 250 MB in total"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. On the laptop, drop two files on the page
+        2. Scan the QR code with the phone
+        3. Press Accept
+        4. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: What you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      placeholder: What happened instead. Include any message on the page word for word.
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or a screen recording (optional)
+      description: Drag files here. Please blur codes, links and anything private first.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues and this hasn't been reported yet.
+          required: true
+        - label: This report contains no active pairing code or link, and no private information.
+          required: true

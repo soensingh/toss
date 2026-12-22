@@ -1,0 +1,22 @@
+title: "[Idea]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share an idea for Toss. Upvote ideas you like with a thumbs-up reaction; it helps decide what to build next.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should Toss do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+      description: When would you use it? Moving photos off a phone, sharing with a colleague, big files, many files...
+    validations:
+      required: true

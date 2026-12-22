@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+._*
+
+# This repo is public: secrets, local settings and source code never belong here
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+
+# Editors
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a specific improvement to Toss.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. For open-ended brainstorming, [Discussions → Ideas](https://github.com/soensingh/toss/discussions/categories/ideas) is a great place too, and other people can upvote it there.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's the problem?
+      description: Describe the situation where Toss falls short today, such as a kind of file, device or network.
+      placeholder: "When I send photos from my phone to my laptop, I have to..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like Toss to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do instead today? (optional)
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues and discussions for this idea.
+          required: true
