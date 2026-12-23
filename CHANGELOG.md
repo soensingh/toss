@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## 2026-12-23
+
+### Added
+
+- **Which way your files went.** The badge now says **Local network** when the files go straight across your Wi-Fi (the fastest route, and they never leave it), **Direct · internet** when they cross the internet, or **Relayed** when a relay carries them. On a slow route, a short tip explains why and how to get the fast one.
+- **Time taken.** When a transfer finishes, both sides see how long it took and the average speed, for the whole transfer and for each file.
+- **AirDrop, Quick Share and Nearby sharing.** On Apple, Android and Windows devices, the sending screen offers your device's own nearby sharing for the picked files, for when the other device is right next to you.
+
+### Changed
+
+- **Better advice when devices can't connect on the same network.** If both devices are on one network that keeps them apart (common on office and guest Wi-Fi), Toss now says so and suggests a home Wi-Fi or a phone's hotspot.
+
 ## 2026-12-22
 
 The first public version, at [tossit.soensingh.com](https://tossit.soensingh.com).

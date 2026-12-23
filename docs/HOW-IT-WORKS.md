@@ -12,8 +12,8 @@ sequenceDiagram
     T-->>S: created (6-digit code, expires in 30 min)
     Note over S: Shows the link, QR code and code
     R->>T: join (code)
-    T-->>R: joined
-    T-->>S: peer-joined
+    T-->>R: joined (same network? yes/no)
+    T-->>S: peer-joined (same network? yes/no)
     S->>T: signal (offer, network candidates)
     T-->>R: signal (relayed as is)
     R->>T: signal (answer, network candidates)
@@ -24,6 +24,7 @@ sequenceDiagram
     S->>R: file-start, the file in 64 KB pieces, file-end (for each file)
     S->>R: done
     R->>S: complete
+    Note over S,R: Both show the route and the time taken
 ```
 
 ## 1. Pairing
@@ -37,6 +38,8 @@ When you pick files, the page opens a WebSocket to the Toss server and asks for 
 
 The page turns the code into a link (`https://tossit.soensingh.com/482913`) and a QR code. Opening the link joins automatically; on the home page, **Receive** takes the code by hand.
 
+When the receiver joins, the server tells both browsers one more thing: whether they're connecting from the same network (the same public address, or the same IPv6 network). It sends only yes or no, never an address. Toss uses it to explain a slow route or a failed connection.
+
 The server checks every code's format, refuses to let anyone join a room that already has a receiver or their own room, and rate-limits creating and joining rooms per network address, with a much tighter limit on failed joins so codes can't be guessed.
 
 ## 2. Connecting
@@ -45,7 +48,19 @@ Once both browsers are in the room, the sender starts a WebRTC connection and th
 
 - **Candidates** come from the device's own network interfaces and from a public STUN server (Google's), which tells a browser what its address looks like from the internet.
 - The browsers try candidate pairs and pick the best route that works: the local network when both devices share one, otherwise straight across the internet.
-- If no direct route exists, WebRTC can fall back to a **TURN** relay. The data stays encrypted end to end, so a relay can't read it. The badge then says **Relayed (TURN)** instead of **Direct (P2P)**. Toss reads the route the browser actually chose from WebRTC's connection statistics.
+- If no direct route exists, WebRTC can fall back to a **TURN** relay. The data stays encrypted end to end, so a relay can't read it. A relay is always the last choice: whenever the devices can reach each other on the local network, that route wins.
+
+**Which route won.** Toss reads the route the browser actually chose from WebRTC's connection statistics and shows it as a badge:
+
+| Badge | Route | What it means |
+|---|---|---|
+| **Local network** | both ends use their own local address | Straight across the Wi-Fi or local network. The fastest route, and the files never leave it. |
+| **Direct · internet** | at least one end is reached through its router's public address | Still device to device, but through the internet connection, so the slower connection sets the speed. Toss adds a tip: the same Wi-Fi, or one phone's hotspot. |
+| **Relayed (TURN)** | through a relay server | Only when nothing direct works. |
+
+Browsers hide each other's local addresses, so sometimes one side can't tell which route it's on. The two browsers then compare notes over the connection (a `route` message), and the more specific answer wins.
+
+If both devices are on the same network but it keeps devices apart (common on office and guest Wi-Fi), there may be no route at all. Toss then says so and suggests a home Wi-Fi or a phone's hotspot.
 
 Every WebRTC connection is encrypted with DTLS. There's no unencrypted mode to fall back to.
 
@@ -61,12 +76,13 @@ The files travel over a WebRTC **DataChannel** that is ordered and reliable, so 
 | `done` | sender | Every file has been sent. |
 | `complete` | receiver | Every byte arrived. Only now does the sender's page say **Sent!** |
 | `cancel` | either | The person on the other end stopped the transfer. |
+| `route` | either | Which route this side sees, so both badges agree. Older versions ignore it. |
 
 **Keeping memory in check.** The sender reads each file in 64 KB slices, one slice ahead of what it's sending. If more than 8 MB is waiting in the connection's send buffer, it pauses until the buffer drains below 1 MB. A 4 GB file is never loaded into memory on the sending side.
 
 **On the receiving side,** pieces are gathered into a file in the browser (folded together every 32 MB) and offered with a **Save** button. A single file saves by itself; several get **Save all**. Until they're saved, files exist only in that browser tab.
 
-**Progress** is measured on both sides: a bar per file, the percentage, a speed averaged over the last few seconds, and the time left.
+**Progress** is measured on both sides: a bar per file, the percentage, a speed averaged over the last few seconds, and the time left. When everything has arrived, both sides show the **time taken**, from **Accept** to the last byte, with the average speed, for the whole transfer and for each file.
 
 ## 4. When something goes wrong
 
@@ -85,6 +101,7 @@ Once the DataChannel is open, the transfer no longer needs the server at all: a 
 ## 5. Security model
 
 - **Files and file names never reach the server.** The manifest and the data go over the encrypted DataChannel.
+- **The server keeps addresses to itself.** It uses them only for rate limits and the yes/no "same network" hint. (As with any direct connection, each browser's setup messages include its public address, so the two devices do see each other's; browsers keep local addresses hidden.)
 - **Untrusted file names.** A file name comes from the other device, so Toss treats it as untrusted: it's always displayed as plain text, never as HTML. Control characters, right-to-left overrides (which can make `evil.exe` look like `exe.pdf`) and path separators are removed, and long names are shortened while keeping the extension.
 - **Safe saving.** Received files keep their type only if it's on a short list of everyday types. Anything else is saved as a generic download. Files are always saved, never opened in the page.
 - **Consent first.** Nothing downloads until the receiver presses **Accept**.
@@ -97,5 +114,7 @@ Once the DataChannel is open, the transfer no longer needs the server at all: a 
 
 - **Received files are held in memory** until saved, so very large transfers (over about 1–2 GB) can fail on phones. Next: saving straight to disk while receiving, on browsers that allow it.
 - **Both people must be online at the same time.** Nothing is stored, so there's nothing to pick up later.
+- **Speed is set by the route and the browser.** On the same Wi-Fi, the Wi-Fi itself is usually the limit; across the internet, the slower connection. In our tests, browsers topped out at about 28 MB/s, even on a fast computer, and bigger messages or extra connections didn't help.
+- **No Bluetooth.** Web pages can't send over Bluetooth or create their own Wi-Fi links. For two devices side by side, the sending screen offers **AirDrop**, **Quick Share** or **Nearby sharing** where the device supports it; that transfer is done by the operating system, not by Toss.
 - **No resume.** If the connection drops, start again with a new code.
 - **No folders yet.** Zip them first. Up to 200 files per transfer.

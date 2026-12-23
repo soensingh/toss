@@ -24,7 +24,7 @@ No account, no app to install, and your files are never uploaded anywhere.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <img src="assets/hero.png" width="100%" alt="On a laptop, Toss shows a QR code, the 6-digit code 134 059 and a link. On a phone next to it, the files are arriving: Itinerary.pdf is done, Holiday video.mp4 is at 40% at 21.6 MB/s, and a green badge says Direct (P2P).">
+  <img src="assets/hero.png" width="100%" alt="On a laptop, Toss shows a QR code, a 6-digit code and a link. On a phone next to it, the files are arriving: Itinerary.pdf is done, Holiday video.mp4 is part-way through at about 22 MB/s, and a green badge says Local network.">
 </picture>
 
 </div>
@@ -37,7 +37,9 @@ Pick files on one device and open a link on the other. The files travel straight
 - **Nothing to sign up for or install.** It's a web page. Open it, send, close it.
 - **Three ways to pair.** Scan a QR code, open a link, or type a 6-digit code.
 - **You decide what arrives.** The receiver sees every file name and size first, and nothing downloads until they press **Accept**.
-- **Live progress.** A bar for each file, with percentage, speed and time left, and a badge that shows whether the connection is direct.
+- **Live progress, then the time it took.** A bar for each file with percentage, speed and time left. When it's done, both sides see how long it took and the average speed.
+- **Knows the fastest way.** When both devices are on the same Wi-Fi, the files go straight across it and never leave it. A badge shows the route (**Local network**, **Direct · internet** or **Relayed**), with a tip when there's a faster option.
+- **AirDrop and Quick Share too.** On Apple, Android and Windows devices, one tap hands the files to your device's own nearby sharing when the other device is right next to you.
 - **Many files at once.** Up to 200 per transfer. Drop them anywhere on the page.
 - **Made for phones too.** Large buttons, a number keypad for the code, the share sheet for the link, and the screen stays on during a transfer where the browser allows it.
 - **Light and dark,** following your device's setting.
@@ -56,12 +58,12 @@ Pick files on one device and open a link on the other. The files travel straight
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/send-steps-dark.png">
-  <img src="assets/send-steps.png" width="100%" alt="Sending in three steps: drop or choose files; share the link, QR code or 6-digit code; then Sent!, with every file at 100% and a Direct (P2P) badge.">
+  <img src="assets/send-steps.png" width="100%" alt="Sending in three steps: drop or choose files; share the link, QR code or 6-digit code; then Sent!, with the time taken, the average speed and a Local network badge.">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/receive-steps-dark.png">
-  <img src="assets/receive-steps.png" width="100%" alt="Receiving on a phone in four steps: type the code or scan; check the three incoming files, then Accept; the files arrive directly from the sender with live progress; then Save each file or Save all.">
+  <img src="assets/receive-steps.png" width="100%" alt="Receiving on a phone in four steps: type the code or scan; check the three incoming files, then Accept; the files arrive over the local network with live progress; then the files are received, with the time taken, and Save for each file or Save all.">
 </picture>
 
 ## How it works
@@ -74,7 +76,7 @@ flowchart LR
 ```
 
 1. **Pairing.** The sender's page asks the Toss server for a fresh 6-digit code. When the receiver opens the link or types the code, the server introduces the two browsers and passes along the short messages they need to find a route to each other.
-2. **Connecting.** The browsers set up a direct WebRTC connection, trying routes over the local network first and then across the internet.
+2. **Connecting.** The browsers set up a direct WebRTC connection, trying routes over the local network first and then across the internet. Toss reads which route won and shows it.
 3. **Sending.** The file names and sizes go to the receiver over that connection, never through the server. After **Accept**, each file streams across in small pieces and is put back together in the receiver's browser.
 
 The Toss server only makes the introduction. It has no upload endpoint, never sees file names or contents, and couldn't store files if it wanted to. The full story, including the transfer protocol and what happens when something goes wrong, is in **[How it works](docs/HOW-IT-WORKS.md)**.
@@ -86,6 +88,7 @@ The Toss server only makes the introduction. It has no upload endpoint, never se
 - **Nothing is kept.** Codes live in the server's memory and expire after 30 minutes if no one uses them. Received files stay in the receiver's browser tab until they save them.
 - **One receiver per code.** Once someone joins, nobody else can.
 - **File names are shown as plain text.** Characters that could disguise a file's real type (for example, right-to-left tricks that make `evil.exe` look like `exe.pdf`) are removed, and unusual file types are saved as plain downloads rather than opened.
+- **The server learns as little as possible.** Besides passing the setup messages along, it tells the two devices one thing: whether they're connecting from the same network (yes or no, never an address), so Toss can explain a slow route.
 - **No accounts, cookies, analytics or ads.** The only outside requests are the QR code library (from cdnjs, locked to a known version) and Google's public server that helps browsers discover their network address.
 - **Guessing codes doesn't work.** Joins are rate-limited, and failed attempts are limited more tightly.
 
@@ -95,7 +98,8 @@ The Toss server only makes the introduction. It has no upload endpoint, never se
 - **Keep both pages open until it finishes.** Closing either one stops the transfer, and the other side is told.
 - **Very large files on phones:** received files are held in the browser's memory until saved, so transfers over about 1–2 GB can fail on phones. Toss warns you before accepting more than 1.5 GB.
 - **Folders aren't supported yet.** Zip them first.
-- **Some networks block direct connections,** such as strict office or school firewalls and some mobile carriers. If the page says it couldn't connect the devices, try both on the same Wi-Fi.
+- **For the fastest transfer, use the same Wi-Fi.** No shared Wi-Fi? Turn on one phone's hotspot and join it from the other device; the files then go straight over that link.
+- **Some networks block direct connections,** such as office and guest Wi-Fi that keeps devices apart, strict firewalls and some mobile carriers. If the page says it couldn't connect the devices, it suggests what to try.
 - Toss needs a current browser with WebRTC: Chrome, Edge, Firefox or Safari, on a computer or a phone.
 
 ## FAQ
@@ -107,9 +111,13 @@ Yes. The files go over a WebRTC connection between the two browsers. The Toss se
 </details>
 
 <details>
-<summary><b>What does "Direct (P2P)" mean?</b></summary>
+<summary><b>What do "Local network" and "Direct · internet" mean?</b></summary>
 
-The two devices are talking to each other straight, without anything in between. If the badge ever says **Relayed (TURN)**, the network blocked a direct route and the data is passing through a relay server. It's still encrypted end to end, so the relay can't read it.
+**Local network:** the two devices found each other on the same Wi-Fi or network, so the files go straight across it and never leave it. This is the fastest route.
+
+**Direct · internet:** the devices are still talking directly, with nothing in between, but through your internet connection, so the slower connection sets the speed. Toss adds a tip on how to get the local route.
+
+**Relayed (TURN):** a network blocked every direct route and a relay server carries the data. It's still encrypted end to end, so the relay can't read it.
 </details>
 
 <details>
@@ -121,7 +129,9 @@ Toss doesn't set one, but the receiving browser has to hold the files in memory 
 <details>
 <summary><b>How fast is it?</b></summary>
 
-As fast as the route between the two devices. On the same Wi-Fi it's usually limited by the Wi-Fi itself. Across the internet, by the slower device's upload or download speed.
+As fast as the route between the two devices. On the same Wi-Fi it's usually limited by the Wi-Fi itself. Across the internet, by the slower device's upload or download speed. In our tests, browsers topped out at about 28 MB/s, even on a fast computer. When a transfer finishes, Toss shows how long it took and the average speed.
+
+For two devices right next to each other, **AirDrop** (Apple) or **Quick Share** (Android) can be faster still, and Toss offers them on the sending screen where your device supports it. Toss is for everything else: between any two devices, across platforms, anywhere.
 </details>
 
 <details>
@@ -133,7 +143,13 @@ Codes last 30 minutes if no one joins. Ask the sender to pick the files again fo
 <details>
 <summary><b>It couldn't connect the devices. Why?</b></summary>
 
-Some networks don't allow direct device-to-device connections. Try both devices on the same Wi-Fi, or switch one of them from mobile data to Wi-Fi (or the other way round).
+Some networks don't allow direct device-to-device connections. Office and guest Wi-Fi often keeps devices apart even when they're on the same network; then try a home Wi-Fi, or join one device to the other's hotspot. On different networks, try both on the same Wi-Fi, or switch one of them from mobile data to Wi-Fi (or the other way round).
+</details>
+
+<details>
+<summary><b>Can it use Bluetooth?</b></summary>
+
+Web pages can't send files over Bluetooth or set up their own Wi-Fi links between devices, and Bluetooth would be far slower than Wi-Fi anyway. What Toss can do is hand your files to **AirDrop**, **Quick Share** or **Nearby sharing**, which use those radios themselves, when the other device is right next to you.
 </details>
 
 <details>
