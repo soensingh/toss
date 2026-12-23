@@ -34,6 +34,7 @@ No account, no app to install, and your files are never uploaded anywhere.
 Pick files on one device and open a link on the other. The files travel straight between the two browsers.
 
 - **Device to device.** Laptop to phone, phone to laptop, or between two computers. Files take the most direct path the network allows, often without leaving your Wi-Fi.
+- **Six lanes at once.** Big files are split into blocks and sent over six parallel connections. On Wi-Fi, where a single connection slows down every time a packet goes missing, that's 2–3.5× faster in our tests.
 - **Nothing to sign up for or install.** It's a web page. Open it, send, close it.
 - **Three ways to pair.** Scan a QR code, open a link, or type a 6-digit code.
 - **You decide what arrives.** The receiver sees every file name and size first, and nothing downloads until they press **Accept**.
@@ -129,7 +130,7 @@ Toss doesn't set one, but the receiving browser has to hold the files in memory 
 <details>
 <summary><b>How fast is it?</b></summary>
 
-As fast as the route between the two devices. On the same Wi-Fi it's usually limited by the Wi-Fi itself. Across the internet, by the slower device's upload or download speed. In our tests, browsers topped out at about 28 MB/s, even on a fast computer. When a transfer finishes, Toss shows how long it took and the average speed.
+As fast as the route between the two devices. Toss sends over six parallel connections, so it can use nearly all of what your Wi-Fi delivers instead of the fraction a single connection gets. Across the internet, the slower device's upload or download speed is the limit. The browser itself tops out at about 32 MB/s on a fast computer, so a 2 GB file takes a little over a minute at best. When a transfer finishes, Toss shows how long it took and the average speed.
 
 For two devices right next to each other, **AirDrop** (Apple) or **Quick Share** (Android) can be faster still, and Toss offers them on the sending screen where your device supports it. Toss is for everything else: between any two devices, across platforms, anywhere.
 </details>

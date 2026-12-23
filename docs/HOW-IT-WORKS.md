@@ -75,17 +75,25 @@ Every WebRTC connection is encrypted with DTLS. There's no unencrypted mode to f
 
 ## 3. Transferring
 
-The files travel over a WebRTC **DataChannel** that is ordered and reliable, so every piece arrives, in order. Control messages are small JSON messages; file data is binary.
+The files travel over WebRTC **DataChannels** that are ordered and reliable, so every piece arrives, in order. Control messages are small JSON messages; file data is binary.
+
+**Six lanes.** Once the two browsers have said hello, the sender opens up to five more connections next to the first one, set up through it, so the server never sees them. Each file is cut into 4 MB blocks, and every lane takes the next free block as soon as it's done with the last. The receiver puts the blocks back in place and only builds a file once its blocks cover it exactly, end to end.
+
+Why: on Wi-Fi some packets always go missing, and a single connection slows right down each time one does. Through an emulated Wi-Fi link with 0.1–0.3% packet loss, one connection used only a quarter to a half of the link; six used over 90% of it. On a perfect link, six are no slower than one.
+
+If the other browser runs an older version of Toss, the transfer uses one connection, as before.
 
 | Message | From | What it means |
 |---|---|---|
 | `manifest` | sender | The list of files: name, size and type. This is the first thing the receiver sees. |
 | `accept` / `decline` | receiver | The receiver's answer. Nothing is sent before `accept`. |
-| `file-start`, data, `file-end` | sender | One file, as a series of 64 KB binary pieces. |
+| `block`, data | sender, on any lane | One 4 MB block of a file: which file, where in it, how big, then the bytes. |
+| `file-start`, data, `file-end` | sender | One whole file, in 64 KB pieces (with an older version on the other side). |
 | `done` | sender | Every file has been sent. |
 | `complete` | receiver | Every byte arrived. Only now does the sender's page say **Sent!** |
 | `cancel` | either | The person on the other end stopped the transfer. |
-| `hello` | either | First thing on the connection: this device's name, kind (computer, phone, tablet) and browser, for the route map. Sent again after a rename. |
+| `hello` | either | First thing on the connection: this device's name, kind (computer, phone, tablet) and browser, for the route map, and how many lanes it can take. Sent again after a rename. |
+| `lane` | either | Sets up an extra lane through the main connection. |
 | `route` | either | Which route this side sees, so both maps agree. |
 
 Older versions ignore `hello` and `route`.
@@ -128,7 +136,7 @@ Once the DataChannel is open, the transfer no longer needs the server at all: a 
 
 - **Received files are held in memory** until saved, so very large transfers (over about 1–2 GB) can fail on phones. Next: saving straight to disk while receiving, on browsers that allow it.
 - **Both people must be online at the same time.** Nothing is stored, so there's nothing to pick up later.
-- **Speed is set by the route and the browser.** On the same Wi-Fi, the Wi-Fi itself is usually the limit; across the internet, the slower connection. In our tests, browsers topped out at about 28 MB/s, even on a fast computer, and bigger messages or extra connections didn't help.
+- **Speed is set by the route and the browser.** On the same Wi-Fi, the Wi-Fi itself is usually the limit; across the internet, the slower connection. The browser's own ceiling was about 32 MB/s on a fast computer, so 2 GB takes a little over a minute at best.
 - **No Bluetooth.** Web pages can't send over Bluetooth or create their own Wi-Fi links. For two devices side by side, the sending screen offers **AirDrop**, **Quick Share** or **Nearby sharing** where the device supports it; that transfer is done by the operating system, not by Toss.
 - **No resume.** If the connection drops, start again with a new code.
 - **No folders yet.** Zip them first. Up to 200 files per transfer.
