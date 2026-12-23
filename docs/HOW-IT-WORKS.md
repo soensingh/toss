@@ -50,7 +50,16 @@ Once both browsers are in the room, the sender starts a WebRTC connection and th
 - The browsers try candidate pairs and pick the best route that works: the local network when both devices share one, otherwise straight across the internet.
 - If no direct route exists, WebRTC can fall back to a **TURN** relay. The data stays encrypted end to end, so a relay can't read it. A relay is always the last choice: whenever the devices can reach each other on the local network, that route wins.
 
-**Which route won.** Toss reads the route the browser actually chose from WebRTC's connection statistics and shows it as a badge:
+**Which route won.** Toss reads the route the browser actually chose from WebRTC's connection statistics and draws it as a small map, sender on the left and receiver on the right, with anything in between:
+
+```
+Local network       [Mac]  ──▶  [Android phone]
+Direct · internet   [Mac]  ──▶  (Internet)  ──▶  [iPhone]        different networks
+                    [Mac]  ──▶  (Your router)  ──▶  [Mac]        same network, out and back in
+Relayed (TURN)      [Mac]  ──▶  (Relay server)  ──▶  [iPhone]
+```
+
+The map also shows the ping (the round trip between the two devices) and, underneath, the Toss server, which only introduced them. The routes are:
 
 | Badge | Route | What it means |
 |---|---|---|
@@ -76,7 +85,12 @@ The files travel over a WebRTC **DataChannel** that is ordered and reliable, so 
 | `done` | sender | Every file has been sent. |
 | `complete` | receiver | Every byte arrived. Only now does the sender's page say **Sent!** |
 | `cancel` | either | The person on the other end stopped the transfer. |
-| `route` | either | Which route this side sees, so both badges agree. Older versions ignore it. |
+| `hello` | either | First thing on the connection: this device's name, kind (computer, phone, tablet) and browser, for the route map. Sent again after a rename. |
+| `route` | either | Which route this side sees, so both maps agree. |
+
+Older versions ignore `hello` and `route`.
+
+**Device names.** Browsers don't let a web page read the computer's own name, so Toss names each device from its browser: "Mac", "iPhone", "Windows PC", or on Android the phone's model. Tap **Rename** on your own device to choose a name; it's kept in that browser only. Names go device to device over the encrypted connection, never through the server, and are always shown as plain text.
 
 **Keeping memory in check.** The sender reads each file in 64 KB slices, one slice ahead of what it's sending. If more than 8 MB is waiting in the connection's send buffer, it pauses until the buffer drains below 1 MB. A 4 GB file is never loaded into memory on the sending side.
 

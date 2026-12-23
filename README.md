@@ -24,7 +24,7 @@ No account, no app to install, and your files are never uploaded anywhere.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <img src="assets/hero.png" width="100%" alt="On a laptop, Toss shows a QR code, a 6-digit code and a link. On a phone next to it, the files are arriving: Itinerary.pdf is done, Holiday video.mp4 is part-way through at about 22 MB/s, and a green badge says Local network.">
+  <img src="assets/hero.png" width="100%" alt="On a laptop, Toss shows a QR code, a 6-digit code and a link. On a phone next to it, the files are arriving: Itinerary.pdf is done, Holiday video.mp4 is part-way through at about 21 MB/s. A route map above the files shows Mac → Android phone over the local network, and notes that the Toss server only introduced the two devices.">
 </picture>
 
 </div>
@@ -38,7 +38,7 @@ Pick files on one device and open a link on the other. The files travel straight
 - **Three ways to pair.** Scan a QR code, open a link, or type a 6-digit code.
 - **You decide what arrives.** The receiver sees every file name and size first, and nothing downloads until they press **Accept**.
 - **Live progress, then the time it took.** A bar for each file with percentage, speed and time left. When it's done, both sides see how long it took and the average speed.
-- **Knows the fastest way.** When both devices are on the same Wi-Fi, the files go straight across it and never leave it. A badge shows the route (**Local network**, **Direct · internet** or **Relayed**), with a tip when there's a faster option.
+- **Knows the fastest way, and shows it.** When both devices are on the same Wi-Fi, the files go straight across it and never leave it. A small route map shows exactly where they go: your device → (router, internet or relay, if any) → the other device, by name, with the ping, and the Toss server marked as not carrying any of it. Rename your device to tell them apart.
 - **AirDrop and Quick Share too.** On Apple, Android and Windows devices, one tap hands the files to your device's own nearby sharing when the other device is right next to you.
 - **Many files at once.** Up to 200 per transfer. Drop them anywhere on the page.
 - **Made for phones too.** Large buttons, a number keypad for the code, the share sheet for the link, and the screen stays on during a transfer where the browser allows it.
@@ -63,7 +63,7 @@ Pick files on one device and open a link on the other. The files travel straight
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/receive-steps-dark.png">
-  <img src="assets/receive-steps.png" width="100%" alt="Receiving on a phone in four steps: type the code or scan; check the three incoming files, then Accept; the files arrive over the local network with live progress; then the files are received, with the time taken, and Save for each file or Save all.">
+  <img src="assets/receive-steps.png" width="100%" alt="Receiving on a phone in four steps: type the code or scan; check the three incoming files, then Accept; the files arrive over the local network, with a route map from the Mac to this phone and live progress; then the files are received, with the time taken, and Save for each file or Save all.">
 </picture>
 
 ## How it works

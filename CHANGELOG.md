@@ -10,7 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Which way your files went.** The badge now says **Local network** when the files go straight across your Wi-Fi (the fastest route, and they never leave it), **Direct · internet** when they cross the internet, or **Relayed** when a relay carries them. On a slow route, a short tip explains why and how to get the fast one.
+- **A map of the route your files take.** Your device → (router, internet or relay, if any) → the other device, by name, with the ping. It says **Local network** when the files go straight across your Wi-Fi (the fastest route, and they never leave it), **Direct · internet** when they cross the internet, or **Relayed** when a relay carries them, and shows that the Toss server only introduced the two devices. On a slow route, a short tip explains why and how to get the fast one.
+- **Device names.** Each device is named from its browser ("Mac", "iPhone", or the Android phone's model) and can be renamed. Names go device to device, never through the server.
 - **Time taken.** When a transfer finishes, both sides see how long it took and the average speed, for the whole transfer and for each file.
 - **AirDrop, Quick Share and Nearby sharing.** On Apple, Android and Windows devices, the sending screen offers your device's own nearby sharing for the picked files, for when the other device is right next to you.
 
