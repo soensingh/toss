@@ -34,8 +34,9 @@ body:
   - type: input
     id: receiver
     attributes:
-      label: Receiving device and browser
-      placeholder: "iPhone 15, Safari (iOS 26)"
+      label: Receiving device(s) and browser(s)
+      description: If several devices were receiving, list each one.
+      placeholder: "iPhone 15, Safari (iOS 26); Pixel 9, Chrome"
     validations:
       required: true
 
@@ -57,8 +58,8 @@ body:
     id: badge
     attributes:
       label: Connection badge (optional)
-      description: The badge shown during the transfer, if it got that far.
-      placeholder: "Direct (P2P)"
+      description: The route badge shown during the transfer, if it got that far.
+      placeholder: "Local network, Direct · internet, or Via Toss server"
 
   - type: input
     id: files

@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## 2026-12-29
+
+### Added
+
+- **Send to up to 8 devices with one code.** Everyone opens the same link or scans the same QR code; each device accepts for itself, and more can join while you share. Your screen lists every device with its progress, speed, time left and route.
+- **Torrent-style sharing.** Files now go out as 4 MB pieces, and the receiving devices trade pieces with each other, rarest first, so your device doesn't have to send everything once per receiver. Pieces from another receiver are checked against the sender's fingerprint before they're used, and a device that sends a bad one is cut off.
+- **Transfers now work across any networks.** When two devices can't reach each other directly (office Wi-Fi, strict firewalls, many mobile carriers), Toss switches them to its relay within about 5 seconds. Everything is encrypted on the device first, so the server can't read it, and nothing is stored.
+- **A fresh look.** A new design throughout: sliding Send/Receive tabs, a big six-digit code, a live list of devices, a progress ring with speed and time left, and how much came from the other receivers.
+
+### Changed
+
+- **Faster finishes.** Control messages now have their own connection, which removes a slowdown that could hold up the last few seconds of a transfer.
+- **Closed pages are noticed within seconds,** on both sides.
+
+### Removed
+
+- **The AirDrop / Quick Share button.** Toss now handles nearby devices itself, and devices that can't connect directly go through the relay.
+
 ## 2026-12-23
 
 ### Added
