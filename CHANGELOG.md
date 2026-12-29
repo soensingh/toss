@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Scan a cloud instead of a QR code.** The sending screen now shows a soft, shimmering particle cloud with the code hidden inside it, like the cloud an iPhone shows to pair with another one. On the other device, choose **Receive → Scan the cloud** and point the camera at it: you're connected in about a second. The camera is used only on that screen, and the picture never leaves your device.
 - **Prefer a QR code?** Tap **Show a QR code instead**: it's drawn as particles that fly into place and keep shimmering, and any camera app reads it.
 
+### Fixed
+
+- **Scanning the cloud on iPhones in dark mode.** The cloud used to glow on a dark card, which phone cameras handled badly: they brightened the picture for the dark screen and burnt the cloud out to white. The cloud now always sits on a soft white card (the rest of the page stays dark), and the scanner judges colour from that card, so it reads the same in a dark room as in daylight.
+
 ## 2026-12-29
 
 ### Added
