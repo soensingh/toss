@@ -40,11 +40,16 @@ When you pick files, the page opens a WebSocket to the Toss server and asks for 
 
 The page turns the code into a link (`https://tossit.soensingh.com/482913`) and a QR code. Opening the link joins automatically; on the home page, **Receive** takes the code by hand.
 
-**The QR code is drawn as particles.** While the code is being created, about 900 particles turn as a glowing sphere in the QR box. When the code arrives, each dark square of the QR code gets a particle that flies to it and becomes a dot, and the rest fade away. The dots keep shimmering but never leave their square, they stay dark on the white card, the three corner squares (which cameras look for first) are solid, and the code uses a high level of error correction, so it scans like any QR code. Tested with two common QR decoders on captures taken at different moments of the shimmer, sharp and through simulated phone-camera shots (smaller, blurred, tilted, dim and noisy), it decoded at least as often as a plain black QR code. With "reduce motion" turned on, the code is simply drawn, without the animation.
+**Pairing with a cloud.** The sending screen doesn't show a QR code. It shows a soft cloud of particles, like the cloud an iPhone shows to pair with another one, and the code is hidden in it:
 
-A screen can't show something that only cameras can see: it only gives off visible light, and tricks like fast flicker need a special app on the scanning phone. So the cloud is visible, but to people it looks like a particle cloud rather than a barcode, while any camera still reads the code.
+- Around a plain core, two rings of the cloud are divided into 32 slices each. Every bit of the code is a pair of neighbouring slices, one slightly denser than the other. Reading a bit only compares two neighbours, so light, exposure, colour and the angle of the camera don't matter.
+- The 6-digit code becomes 32 bits: the code plus a 12-bit checksum, scrambled so that a misread or rotated cloud can't pass for another code. The core is a touch denser on the side where the code starts.
+- Particles are spread evenly rather than purely at random, so the differences can be small enough to look like a natural cloud and still read cleanly.
+- The cloud turns slowly and shimmers; while the code is being created it's a plain cloud, which fades into the coded one.
 
-Everyone in the room gets a short random id, and the server passes setup messages between ids. When a receiver joins, the server also tells the sender and that receiver whether they're connecting from the same network (the same public address, or the same IPv6 network). It sends only yes or no, never an address. Toss uses it to explain a slow route or a failed connection.
+On the other device, **Receive → Scan the cloud** opens the camera. About ten times a second, Toss finds the cloud in the picture (by its colour), corrects for the camera's angle (from the cloud's shape), finds its size (where the pattern is sharpest), and reads both rings all the way round, in both directions in case the picture is mirrored. When it reads the same code twice, it joins. The camera runs only while that screen is open, and the picture never leaves the device.
+
+In tests with simulated phone-camera pictures (turned, tilted 35°, small, blurred, dim warm light with noise, screen moiré, mirrored), it read the code in every frame; through the real page, scanning took under a second and a half from tapping **Scan**. People who prefer their camera app can tap **Show a QR code instead**: a QR code drawn as shimmering particles, which any camera reads.
 
 The server checks every code's format, refuses to let the sender join their own room or a ninth receiver join, and rate-limits creating and joining rooms per network address, with a much tighter limit on failed joins so codes can't be guessed. After 30 minutes nobody new can join, but devices already in the room carry on.
 

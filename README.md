@@ -39,8 +39,7 @@ Pick files on one device and open a link on the others. The files travel straigh
 - **Direct when it can be, through our server when it can't.** On the same Wi-Fi, files go straight across it and never leave it. When a network won't let two devices reach each other (office Wi-Fi, strict firewalls, many mobile carriers), Toss switches that pair to its relay within about 5 seconds, encrypted on the device first so the server can't read a byte. No more "couldn't connect".
 - **Six lanes at once.** Between devices, a transfer runs over several parallel connections. On Wi-Fi, where a single connection slows down every time a packet goes missing, that's 2–3.5× faster in our tests.
 - **Nothing to sign up for or install.** It's a web page. Open it, send, close it.
-- **Three ways to pair.** Scan a QR code, open a link, or type a 6-digit code.
-- **A QR code made of particles.** While your code is being created, a cloud of particles turns slowly in the QR box, a little like the cloud Apple shows when you pair a Watch. Then the particles fly into place and become the code's dots, and keep gently shimmering. It still scans with any phone camera: in our tests it decoded as reliably as a plain black QR code.
+- **Scan a cloud, not a QR code.** Like the cloud an iPhone shows to pair with another one: the sending screen shows a soft, shimmering cloud of particles with the code hidden inside it, and no QR code. On the other device, open Toss, choose **Receive → Scan the cloud**, point the camera at it, and you're connected in about a second. You can also open the link, type the 6-digit code, or tap **Show a QR code instead** to scan with any camera app.
 - **You decide what arrives.** Each receiver sees every file name and size first, and nothing downloads until they press **Accept**. The sender sees every device that joins.
 - **Live progress, then the time it took.** The sender sees every device's progress, speed and time left. Each receiver sees a progress ring, a bar per file, and how much came from the other devices. At the end, everyone sees how long it took and the average speed.
 - **Shows the route.** A small map shows where your files go: your device → (router, internet or the Toss server, if any) → the other device, by name, with the ping. Rename your device to tell them apart.
@@ -52,11 +51,11 @@ Pick files on one device and open a link on the others. The files travel straigh
 
 **To send:**
 1. Open [tossit.soensingh.com](https://tossit.soensingh.com) and drop files on the page, or tap to choose them.
-2. Share the link, let people scan the QR code, or read out the 6-digit code. Up to 8 devices can join.
+2. On the other devices, open Toss and choose **Receive → Scan the cloud**. Or share the link, or read out the 6-digit code. Up to 8 devices can join.
 3. Keep the page open until every device says **Received**, then press **Done**.
 
 **To receive:**
-1. Open the link, or scan the QR code. Or go to [tossit.soensingh.com](https://tossit.soensingh.com), choose **Receive** and type the code.
+1. Go to [tossit.soensingh.com](https://tossit.soensingh.com), choose **Receive** and tap **Scan the cloud**, then point your camera at the cloud on the sending screen. Or open the link, or type the code.
 2. Check the file names and sizes, then press **Accept**.
 3. Save the files. A single file saves by itself; for several, use **Save all**.
 
@@ -95,6 +94,7 @@ The full story, including the protocol, the checks and what happens when somethi
 - **Encrypted end to end.** Direct connections use WebRTC's DTLS; the relay uses an ECDH key exchange and AES-GCM. The page itself is served only over HTTPS.
 - **Checked pieces.** When devices trade pieces, each one is checked against the sender's SHA-256 fingerprint before it's used. A device that sends a bad piece is cut off.
 - **You see who's receiving.** Every device that joins shows up on the sender's screen, by name. Receivers only connect to each other after they've accepted.
+- **The camera stays on your device.** Scanning the cloud uses the camera only while the scan screen is open; the picture is read in the page and never sent anywhere.
 - **Nothing is kept.** Codes live in the server's memory and can be joined for 30 minutes. Received files stay in the receiver's browser tab until they save them.
 - **File names are shown as plain text.** Characters that could disguise a file's real type (for example, right-to-left tricks that make `evil.exe` look like `exe.pdf`) are removed, and unusual file types are saved as plain downloads rather than opened.
 - **The server learns as little as possible.** Besides passing setup messages along, it tells devices one thing: whether they're connecting from the same network (yes or no, never an address), so Toss can explain a slow route.
@@ -126,6 +126,14 @@ Never stored, and never readable by us. When two devices can reach each other, t
 **Direct · internet:** the devices are still talking directly, with nothing in between, but through your internet connection, so the slower connection sets the speed. Toss adds a tip on how to get the local route.
 
 **Via Toss server:** a network blocked every direct route, so the data goes through Toss's relay. It's encrypted end to end, so the server can't read it, but it's slower than a direct route.
+</details>
+
+<details>
+<summary><b>Why a cloud instead of a QR code? Can my camera app read it?</b></summary>
+
+The cloud looks nicer than a barcode, like the cloud an iPhone shows when it pairs with another iPhone. The code is hidden in how the particles are spread: some patches are slightly denser than their neighbours. Only Toss's own scanner knows how to read that, so a camera app can't: open Toss on the other device and choose **Receive → Scan the cloud**. If you'd rather use a camera app, tap **Show a QR code instead** on the sending screen.
+
+A screen can't show anything that only cameras see (it gives off ordinary light), so the cloud is visible; it just doesn't look like a code.
 </details>
 
 <details>

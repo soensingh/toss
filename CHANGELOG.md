@@ -8,7 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **A QR code made of particles.** While your code is being created, a slowly turning cloud of particles fills the QR box; then the particles fly into place as the code's dots and keep shimmering. It scans with any phone camera, as reliably as the plain one did in our tests. With "reduce motion" on, the code appears without the animation.
+- **Scan a cloud instead of a QR code.** The sending screen now shows a soft, shimmering particle cloud with the code hidden inside it, like the cloud an iPhone shows to pair with another one. On the other device, choose **Receive → Scan the cloud** and point the camera at it: you're connected in about a second. The camera is used only on that screen, and the picture never leaves your device.
+- **Prefer a QR code?** Tap **Show a QR code instead**: it's drawn as particles that fly into place and keep shimmering, and any camera app reads it.
 
 ## 2026-12-29
 
