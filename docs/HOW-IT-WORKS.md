@@ -40,6 +40,10 @@ When you pick files, the page opens a WebSocket to the Toss server and asks for 
 
 The page turns the code into a link (`https://tossit.soensingh.com/482913`) and a QR code. Opening the link joins automatically; on the home page, **Receive** takes the code by hand.
 
+**The QR code is drawn as particles.** While the code is being created, about 900 particles turn as a glowing sphere in the QR box. When the code arrives, each dark square of the QR code gets a particle that flies to it and becomes a dot, and the rest fade away. The dots keep shimmering but never leave their square, they stay dark on the white card, the three corner squares (which cameras look for first) are solid, and the code uses a high level of error correction, so it scans like any QR code. Tested with two common QR decoders on captures taken at different moments of the shimmer, sharp and through simulated phone-camera shots (smaller, blurred, tilted, dim and noisy), it decoded at least as often as a plain black QR code. With "reduce motion" turned on, the code is simply drawn, without the animation.
+
+A screen can't show something that only cameras can see: it only gives off visible light, and tricks like fast flicker need a special app on the scanning phone. So the cloud is visible, but to people it looks like a particle cloud rather than a barcode, while any camera still reads the code.
+
 Everyone in the room gets a short random id, and the server passes setup messages between ids. When a receiver joins, the server also tells the sender and that receiver whether they're connecting from the same network (the same public address, or the same IPv6 network). It sends only yes or no, never an address. Toss uses it to explain a slow route or a failed connection.
 
 The server checks every code's format, refuses to let the sender join their own room or a ninth receiver join, and rate-limits creating and joining rooms per network address, with a much tighter limit on failed joins so codes can't be guessed. After 30 minutes nobody new can join, but devices already in the room carry on.

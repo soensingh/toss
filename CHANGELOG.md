@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A QR code made of particles.** While your code is being created, a slowly turning cloud of particles fills the QR box; then the particles fly into place as the code's dots and keep shimmering. It scans with any phone camera, as reliably as the plain one did in our tests. With "reduce motion" on, the code appears without the animation.
+
 ## 2026-12-29
 
 ### Added

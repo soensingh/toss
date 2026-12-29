@@ -40,6 +40,7 @@ Pick files on one device and open a link on the others. The files travel straigh
 - **Six lanes at once.** Between devices, a transfer runs over several parallel connections. On Wi-Fi, where a single connection slows down every time a packet goes missing, that's 2–3.5× faster in our tests.
 - **Nothing to sign up for or install.** It's a web page. Open it, send, close it.
 - **Three ways to pair.** Scan a QR code, open a link, or type a 6-digit code.
+- **A QR code made of particles.** While your code is being created, a cloud of particles turns slowly in the QR box, a little like the cloud Apple shows when you pair a Watch. Then the particles fly into place and become the code's dots, and keep gently shimmering. It still scans with any phone camera: in our tests it decoded as reliably as a plain black QR code.
 - **You decide what arrives.** Each receiver sees every file name and size first, and nothing downloads until they press **Accept**. The sender sees every device that joins.
 - **Live progress, then the time it took.** The sender sees every device's progress, speed and time left. Each receiver sees a progress ring, a bar per file, and how much came from the other devices. At the end, everyone sees how long it took and the average speed.
 - **Shows the route.** A small map shows where your files go: your device → (router, internet or the Toss server, if any) → the other device, by name, with the ping. Rename your device to tell them apart.
